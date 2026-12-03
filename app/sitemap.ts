@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { designs } from "@/lib/designs";
 import { getAllPosts } from "@/lib/posts";
 
 const baseUrl = "https://www.fizzy.blog";
@@ -19,5 +20,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     ...postEntries,
+    ...designs.map((design) => ({
+      url: `${baseUrl}/${design.slug}`,
+      lastModified: new Date(design.date),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
   ];
 }

@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ghost</title><body><script src="lib/dither.js"></script><script>
+Dither({label:'A sleepy dithered ghost lit by the cursor',ramps:[['#050713','#0b1230','#1b2a63','#4460b4','#9fb8ee','#f7f4e6'],['#0b1230','#1b2a63','#4460b4','#8faaea','#d5e0f5','#fffaf0'],['#050713','#0b1230','#141b40','#1b2a63','#4460b4','#9fb8ee']],scene:`
+float arc(vec2 p,float r){return p.y<0.?abs(length(p)-r):length(vec2(abs(p.x)-r,p.y));}
+vec2 scene(vec2 p){
+ float lift=sin(uT*1.6)*.035;vec2 q=p-vec2(0,lift);
+ q.x+=sin(q.y*4.+uT*1.8)*.022;
+ float hem=-.43+.04*sin(q.x*21.+uT*3.);
+ float d=min(length((q-vec2(0,.14))/vec2(1,1.1))-.39,box(q-vec2(0,-.19),vec2(.39,.33),.02));
+ d=max(d,hem-q.y);
+ vec2 toL=uM-p;
+ if(d<0.){
+  vec2 n2=vec2(q.x/.41,max(q.y-.1,(q.y-.1)*.35)/.48);vec3 n=normalize(vec3(n2,sqrt(max(.06,1.-dot(n2,n2)))));
+  float l=.48+.52*dot(n,normalize(vec3(toL,.75)));
+  l+=.16*exp(-dot(toL,toL)*3.);
+  l*=.82+.18*smoothstep(-.5,.1,q.y);
+  vec2 f=q-vec2(uM.x*.045,uM.y*.03);
+  float e=min(arc(f-vec2(-.13,.13),.065),arc(f-vec2(.13,.13),.065))-.014;
+  e=min(e,min(arc((q-vec2(-.25,-.17))*vec2(1,.6),.052),arc((q-vec2(.25,-.17))*vec2(1,.6),.052))-.012);
+  float y=.5+.5*sin(uT*1.25);y=y*y*(3.-2.*y);y=mix(y,1.25,clamp(uS,0.,1.2));
+  vec2 b=mix(vec2(.13,.038),vec2(.058,.115),y);
+  float mo=box(f-vec2(0,-.04-.06*y),b,min(b.x,b.y));
+  float ph=fract(uT*.28);vec2 dp=f-vec2(-.035,-.07-.16*y-ph*ph*.36);
+  mo=smin(mo,length(dp)-.026*smoothstep(1.,.85,ph),.07);
+  e=min(e,mo);
+  float blush=min(length((f-vec2(-.24,.035))*vec2(1,1.6)),length((f-vec2(.24,.035))*vec2(1,1.6)));
+  l-=.14*smoothstep(.07,.0,blush);
+  if(e<0.)return vec2(.02,0);
+  return vec2(clamp(max(l,.36),0.,1.),1);
+ }
+ float g=.3*exp(-max(d,0.)*4.5)+.16*exp(-length(toL)*3.2);
+ float fl=length((p-vec2(0,-.64))/vec2(.36+lift*2.,.05));g+=.28*smoothstep(1.6,.1,fl);
+ vec2 sp=p*18.;sp.y-=uT*.25;vec2 id=floor(sp);float r=h1(id);
+ if(r>.965)g+=.45*smoothstep(.13,.04,length(fract(sp)-.5))*(.5+.5*sin(uT*2.+r*500.));
+ return vec2(g-.03,0);
+}`})
+</script></body></html>
