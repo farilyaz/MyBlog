@@ -150,22 +150,48 @@ const waterShader = {
   }`,
 };
 
-const postShader = `uniform sampler2D map; uniform vec2 res; uniform float night; varying vec2 vUv;
+const brightShader = `uniform sampler2D map; varying vec2 vUv;
+  void main(){ vec3 c=min(texture2D(map,vUv).rgb,vec3(4.)); float m=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(1.15,2.,m),1.); }`;
+
+const blurShader = `uniform sampler2D map; uniform vec2 dir; varying vec2 vUv;
+  void main(){ vec3 c=vec3(0.); float w=0.; for(int i=-7;i<=7;i++){ float k=exp(-float(i*i)/18.); c+=texture2D(map,vUv+dir*float(i)).rgb*k; w+=k; } gl_FragColor=vec4(c/w,1.); }`;
+
+const rayShader = `uniform sampler2D map; uniform vec2 sun; varying vec2 vUv;
+  void main(){ vec2 d=(sun-vUv)/32.*.95, p=vUv; vec3 c=vec3(0.); float k=1.; for(int i=0;i<32;i++){ p+=d; if(p.x>=0.&&p.x<=1.&&p.y>=0.&&p.y<=1.) c+=texture2D(map,p).rgb*k; k*=.975; } gl_FragColor=vec4(c/32.,1.); }`;
+
+const postShader = `uniform sampler2D map, bloom, rays; uniform vec2 res, cursor; uniform float night, intro, wave, hover; varying vec2 vUv;
   float b2(vec2 a){ a=floor(a); return fract(a.x/2.+a.y*a.y*.75); }
   float bayer(vec2 a){ return b2(a*.25)*.0625+b2(a*.5)*.25+b2(a); }
   void main(){
-    vec3 c = texture2D(map,vUv).rgb;
-    c = 1.-exp(-c*1.55);
+    vec2 aspect = vec2(res.x/res.y,1.);
+    float fromCentre = length((vUv-vec2(.5,.42))*aspect);
+    // A ring of coarse pixels and bent light sweeps out when the light changes.
+    float ring = exp(-pow((fromCentre-wave*1.6)*9.,2.))*(1.-smoothstep(.6,1.,wave));
+    vec2 uv = vUv + normalize((vUv-.5)+1e-4)*ring*.012;
+    float block = ring>.3 ? 5. : 1.;
+    uv = (floor(uv*res/block)+.5)*block/res;
+    vec3 c = texture2D(map,uv).rgb;
+    c += texture2D(bloom,uv).rgb*mix(.22,1.05,night);
+    c += texture2D(rays,uv).rgb*mix(vec3(1.25,.95,.65),vec3(.55,.65,1.),night)*mix(.4,.9,night);
+    float cd = length((vUv-cursor)*aspect);
+    c += hover*mix(vec3(.2,.11,.04),vec3(.34,.17,.06),night)*exp(-cd*cd*26.)*(c+.16)*2.4;
+    c += ring*mix(vec3(.5,.24,.12),vec3(.15,.22,.5),night);
+    c = 1.-exp(-c*1.5);
     c = pow(max(c,0.),vec3(1./2.2));
     float g = dot(c,vec3(.299,.587,.114));
-    c = max(mix(vec3(g),c,1.42),0.);
-    vec2 q = vUv-.5; c *= 1.-dot(q,q)*mix(.2,.5,night);
+    c = max(mix(vec3(g),c,1.45),0.);
+    // Split tone: cool shadows, warm highlights.
+    c *= mix(mix(vec3(.9,.9,1.16),vec3(.82,.9,1.25),night), vec3(1.05,1.,.92), smoothstep(.1,.75,g));
+    vec2 q = vUv-.5; c *= 1.-dot(q,q)*mix(.3,.6,night);
     float l = max(max(c.r,max(c.g,c.b)),.001);
-    float steps = 10.;
-    float k = (floor(l*steps + bayer(gl_FragCoord.xy)))/steps;
-    c *= k/l;
-    c = mix(mix(vec3(.07,.035,.085),vec3(.022,.026,.07),night), vec3(1.), 0.) * (1.-c) + c;
-    gl_FragColor = vec4(c,1.);
+    float steps = 6.;
+    float k = min(floor(l*steps + bayer(gl_FragCoord.xy)*.96+.02)/steps,1.);
+    c *= mix(1.,k/l,.82);
+    vec3 ink = mix(vec3(.075,.035,.1),vec3(.02,.022,.065),night);
+    c = ink*(1.-c)+c;
+    float reveal = intro*1.9 - fromCentre*.8;
+    c = mix(mix(vec3(.94,.68,.52),vec3(.025,.035,.1),night), c, step(bayer(floor(gl_FragCoord.xy/2.)),reveal));
+    gl_FragColor = vec4(clamp(c,0.,1.),1.);
   }`;
 
 export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
@@ -523,6 +549,27 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
   scene.add(water);
   const waterUniforms = (water.material as THREE.ShaderMaterial).uniforms;
 
+  // Mist, drawn as dithered holes rather than soft transparency
+  const mistMaterial = new THREE.ShaderMaterial({
+    uniforms: shared,
+    side: THREE.DoubleSide,
+    vertexShader: `varying vec2 vUv; varying vec3 vPos; void main(){ vUv=uv; vPos=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `uniform float time, night; varying vec2 vUv; varying vec3 vPos;
+    float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
+    float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y); }
+    float b2(vec2 a){ a=floor(a); return fract(a.x/2.+a.y*a.y*.75); }
+    float bayer(vec2 a){ return b2(a*.25)*.0625+b2(a*.5)*.25+b2(a); }
+    void main(){ vec2 p=vec2(vPos.x*.16-time*.1+vPos.z,vPos.y*.6); float n=noise(p)*.65+noise(p*2.7)*.35;
+      float a=smoothstep(.35,.8,n)*smoothstep(0.,.25,vUv.y)*smoothstep(1.,.3,vUv.y)*smoothstep(0.,.15,vUv.x)*smoothstep(1.,.85,vUv.x);
+      if(a*mix(.36,.34,night)<bayer(gl_FragCoord.xy)) discard;
+      gl_FragColor=vec4(mix(vec3(1.,.78,.64),vec3(.15,.2,.42),night),1.); }`,
+  });
+  for (const [z, y, h, w] of [[-19, 3.6, 5, 64], [-31, 6, 7, 90], [1.9, 0.5, 1.5, 44]]) {
+    const mist = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mistMaterial);
+    mist.position.set(0, y, z);
+    scene.add(mist);
+  }
+
   const lamps = [new V(0.6, 1.8, 1.4), new V(-6, 2.2, 1.2), new V(4.8, 1.9, 0.8), new V(dockX - 0.2, 1.7, dockEnd + 1.6), new V(8.5, 4, -8), new V(-8, 2.2, 11.4)].map((p) => {
     const l = new THREE.PointLight(0xff9a45, 0, 13, 1.6);
     l.position.copy(p);
@@ -575,11 +622,42 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
 
   // Post
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
-  const postUniforms = { map: { value: target.texture }, res: { value: new THREE.Vector2() }, night: shared.night };
+  const small = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+  const bright = small();
+  const blurA = small();
+  const blurB = small();
+  const rayTarget = small();
   const postScene = new THREE.Scene();
   const postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: postUniforms, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`, fragmentShader: postShader, depthTest: false }));
+  const pass = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>) =>
+    new THREE.ShaderMaterial({ uniforms, fragmentShader, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`, depthTest: false, depthWrite: false });
+  const postUniforms = {
+    map: { value: target.texture },
+    bloom: { value: blurB.texture },
+    rays: { value: rayTarget.texture },
+    res: { value: new THREE.Vector2() },
+    cursor: { value: new THREE.Vector2(0.5, 0.5) },
+    intro: { value: calm ? 2 : 0 },
+    wave: { value: 1 },
+    hover: { value: 0 },
+    night: shared.night,
+  };
+  const blurUniforms = { map: { value: bright.texture }, dir: { value: new THREE.Vector2() } };
+  const rayUniforms = { map: { value: bright.texture }, sun: { value: new THREE.Vector2() } };
+  const passes = {
+    bright: pass(brightShader, { map: { value: target.texture } }),
+    blur: pass(blurShader, blurUniforms),
+    rays: pass(rayShader, rayUniforms),
+    final: pass(postShader, postUniforms),
+  };
+  const quad = new THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>(new THREE.PlaneGeometry(2, 2), passes.final);
+  quad.frustumCulled = false;
   postScene.add(quad);
+  function draw(material: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) {
+    quad.material = material;
+    renderer.setRenderTarget(to);
+    renderer.render(postScene, postCamera);
+  }
 
   function resize() {
     const w = canvas.clientWidth || innerWidth;
@@ -589,6 +667,7 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
     const rh = Math.ceil(h / px);
     renderer.setSize(rw, rh, false);
     target.setSize(rw, rh);
+    for (const buffer of [bright, blurA, blurB, rayTarget]) buffer.setSize(Math.ceil(rw / 2), Math.ceil(rh / 2));
     postUniforms.res.value.set(rw, rh);
     haloUniforms.height.value = rh;
     camera.aspect = rw / rh;
@@ -602,6 +681,8 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
   const mouse = new THREE.Vector2();
   const look = new THREE.Vector2();
   const ray = new THREE.Raycaster();
+  const cursorTo = new THREE.Vector2(0.5, 0.5);
+  let hovering = false;
   let gust = 0;
   let catchT = -1;
   const toMouse = (e: PointerEvent) => {
@@ -617,6 +698,8 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
   };
   const onMove = (e: PointerEvent) => {
     mouse.copy(toMouse(e));
+    cursorTo.set(mouse.x * 0.5 + 0.5, mouse.y * 0.5 + 0.5);
+    hovering = true;
     canvas.style.cursor = hit(e) ? "pointer" : "";
   };
   const onClick = (e: MouseEvent) => {
@@ -625,6 +708,10 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
     if (what === "man" && catchT < 0) catchT = 0;
   };
   canvas.addEventListener("pointermove", onMove);
+  const onLeave = () => {
+    hovering = false;
+  };
+  canvas.addEventListener("pointerleave", onLeave);
   canvas.addEventListener("click", onClick);
 
   let wantNight = startAtNight ? 1 : 0;
@@ -632,6 +719,7 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
   const dark = { fog: new THREE.Color(0x141a3d), sky: new THREE.Color(0x4a60b0), ground: new THREE.Color(0x151a35), key: new THREE.Color(0x8fa9ff), white: new THREE.Color(0x8b86ad) };
   const dummy = new THREE.Object3D();
   const tip = new V();
+  const sunAt = new V();
   const up = new V(-1.75, 1.2, 0);
   let frame = 0;
   let last = performance.now();
@@ -639,11 +727,19 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
 
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
-    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    // Transitions keep real time even when frames are throttled.
+    const real = Math.min(0.5, Math.max(0, (now - last) / 1000));
+    const dt = Math.min(0.05, real);
     last = now;
     const step = calm ? 0 : dt;
+    if (!calm) {
+      postUniforms.intro.value = Math.min(2, postUniforms.intro.value + real * 0.75);
+      postUniforms.wave.value = Math.min(1, postUniforms.wave.value + real * 0.6);
+    }
+    postUniforms.hover.value = lerp(postUniforms.hover.value, hovering ? 1 : 0, 1 - Math.exp(-dt * 5));
+    postUniforms.cursor.value.lerp(cursorTo, 1 - Math.exp(-dt * 9));
     t += step;
-    const n = (shared.night.value = calm ? wantNight : lerp(shared.night.value, wantNight, 1 - Math.exp(-dt * 2.6)));
+    const n = (shared.night.value = calm ? wantNight : lerp(shared.night.value, wantNight, 1 - Math.exp(-real * 2.6)));
     shared.time.value = t;
     waterUniforms.time.value = t;
     waterUniforms.night.value = n;
@@ -732,19 +828,31 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
 
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
-    renderer.setRenderTarget(null);
-    renderer.render(postScene, postCamera);
+    draw(passes.bright, bright);
+    blurUniforms.map.value = bright.texture;
+    blurUniforms.dir.value.set(2 / target.width, 0);
+    draw(passes.blur, blurA);
+    blurUniforms.map.value = blurA.texture;
+    blurUniforms.dir.value.set(0, 2 / target.height);
+    draw(passes.blur, blurB);
+    sunAt.set(lerp(0.2, 0.17, n), lerp(0.105, 0.135, n), -1).normalize().multiplyScalar(290).project(camera);
+    rayUniforms.sun.value.set(sunAt.x * 0.5 + 0.5, sunAt.y * 0.5 + 0.5);
+    draw(passes.rays, rayTarget);
+    draw(passes.final, null);
   }
   frame = requestAnimationFrame(tick);
 
   return {
     setNight(value: boolean) {
-      wantNight = value ? 1 : 0;
+      const next = value ? 1 : 0;
+      if (next !== wantNight && !calm) postUniforms.wave.value = 0;
+      wantNight = next;
     },
     dispose() {
       cancelAnimationFrame(frame);
       observer.disconnect();
       canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("click", onClick);
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -752,7 +860,8 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
         if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose());
       });
       quad.geometry.dispose();
-      quad.material.dispose();
+      Object.values(passes).forEach((material) => material.dispose());
+      [bright, blurA, blurB, rayTarget].forEach((buffer) => buffer.dispose());
       water.dispose();
       petals.dispose();
       smoke.dispose();
