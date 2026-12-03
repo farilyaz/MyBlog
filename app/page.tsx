@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Icon, { type IconName } from "@/components/icons";
 import Link from "next/link";
 import Navbar from "@/components/navbar";
 import Village from "@/components/village";
@@ -37,11 +37,11 @@ export const metadata: Metadata = {
   },
 };
 
-const socials = [
-  { name: "X", icon: "/x.webp", url: "https://x.com/farilyaz" },
-  { name: "GitHub", icon: "/github.webp", url: "https://github.com/farilyaz" },
-  { name: "LinkedIn", icon: "/linkedin.webp", url: "https://linkedin.com/in/farzeenilyaszargar" },
-  { name: "Email", icon: "/email.webp", url: "mailto:farzeenilyaszargar@gmail.com" },
+const socials: { name: IconName; url: string }[] = [
+  { name: "X", url: "https://x.com/farilyaz" },
+  { name: "GitHub", url: "https://github.com/farilyaz" },
+  { name: "LinkedIn", url: "https://linkedin.com/in/farzeenilyaszargar" },
+  { name: "Email", url: "mailto:farzeenilyaszargar@gmail.com" },
 ];
 
 export default function Home() {
@@ -55,17 +55,18 @@ export default function Home() {
         <Navbar />
       </div>
       <div className="village-bottom">
-        <nav aria-label="Writing" className="village-posts">
+        <nav aria-labelledby="blogs-title" className="village-posts">
+          <h2 id="blogs-title">Blogs</h2>
           {posts.map((post) => (
             <Link key={post.slug} href={`/${post.slug}`}>
               {post.title}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-4 max-sm:gap-3">
           {socials.map((social) => (
             <a key={social.name} href={social.url} aria-label={social.name} target={social.url.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer">
-              <Image src={social.icon} alt="" width={22} height={22} className="invert" />
+              <Icon name={social.name} />
             </a>
           ))}
         </div>
