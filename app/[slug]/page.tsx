@@ -6,8 +6,10 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
+import { getDesignBySlug, getDesignSlugs } from "@/lib/designs";
 import { getPostBySlug, getPostSlugs } from "@/lib/posts";
 import { socialImage } from "@/lib/social-image";
+import DesignPage from "@/components/design-page";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import BlogImage from "@/components/blog-image";
@@ -32,11 +34,25 @@ function formatDate(value: string) {
 }
 
 export function generateStaticParams() {
-  return getPostSlugs().map((slug) => ({ slug }));
+  return [...getPostSlugs(), ...getDesignSlugs()].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+  const design = getDesignBySlug(slug);
+
+  if (design) {
+    const image = { url: `/designs/${design.slug}.png`, width: 1200, height: 630, alt: design.title };
+    return {
+      title: design.title,
+      description: design.summary,
+      keywords: ["interactive design", "creative coding", design.title],
+      alternates: { canonical: `/${design.slug}` },
+      openGraph: { type: "website", title: design.title, description: design.summary, url: `/${design.slug}`, images: [image] },
+      twitter: { card: "summary_large_image", title: design.title, description: design.summary, images: [image.url] },
+    };
+  }
+
   const post = getPostBySlug(slug);
 
   if (!post) {
@@ -75,6 +91,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
+  const design = getDesignBySlug(slug);
+
+  if (design) {
+    return <DesignPage design={design} />;
+  }
+
   const post = getPostBySlug(slug);
 
   if (!post) {

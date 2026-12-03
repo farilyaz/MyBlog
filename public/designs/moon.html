@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>moon</title><body><script src="lib/dither.js"></script><script>
+Dither({label:'A cratered dithered moon lit by the cursor',ramps:[['#080609','#1d1019','#4a1d2c','#a53e36','#ee8b55','#ffe7ba'],['#0b070c','#28131f','#65273a','#b94c40','#f19a63','#fff0cf'],['#080609','#1d1019','#4a1d2c','#a53e36','#ee8b55','#ffe7ba']],scene:`
+float H(vec3 p){float f=fbm(p*2.3),h=f*.65;
+ for(int k=0;k<2;k++){float sc=k==0?2.6:5.2;vec3 x=p*sc+9.*float(k),i=floor(x),g=fract(x);
+ for(int a=-1;a<2;a++)for(int b=-1;b<2;b++)for(int c=-1;c<2;c++){vec3 o=vec3(a,b,c),j=i+o;vec3 r=vec3(h3(j),h3(j+17.3),h3(j+41.7));
+ float D=length(o+r-g),R=.22+.2*h3(j+3.3);float q=D/R;
+ h+=(k==0?.16:.065)*(exp(-pow((q-1.)*4.,2.))*.6-smoothstep(1.,.35,q));}}
+ return h;}
+vec3 rot(vec3 p){float a=uT*.09,c=cos(a),s=sin(a);p.xy=mat2(.95,-.31,.31,.95)*p.xy;return vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);}
+vec2 scene(vec2 p){
+ float R=.52+.05*uS;vec2 q=p/R;float r2=dot(q,q);
+ vec3 L=normalize(vec3(uM*1.25,mix(.32,-.5,clamp(uS,0.,1.))));
+ if(r2<1.){vec3 n=vec3(q,sqrt(1.-r2));float e=.015,h=H(rot(n));
+  vec3 tx=normalize(vec3(n.z,0,-n.x)+1e-4),ty=cross(n,tx);
+  vec3 b=normalize(n-1.*(tx*(H(rot(n+tx*e))-h)/e+ty*(H(rot(n+ty*e))-h)/e)*.32);
+  float l=dot(n,L),lit=smoothstep(-.12,.3,l)*(.12+.7*max(dot(b,L),0.));
+  lit*=.75+.5*fbm(rot(n)*1.7);
+  lit+=.3*pow(1.-n.z,3.)*smoothstep(-.3,.6,dot(normalize(q+1e-4),normalize(L.xy+1e-4)));
+  return vec2(lit+.035,1);}
+ float r=sqrt(r2),a=dot(q/r,normalize(L.xy+1e-4));
+ float g=exp(-(r-1.)*5.)*(.08+.48*smoothstep(-.5,1.,a))+.1*exp(-(r-1.)*1.5);
+ g+=uS*.5*exp(-(r-1.)*16.);
+ vec2 sp=p*15.,id=floor(sp);float k=h1(id);
+ if(k>.95){vec2 f=fract(sp)-.5;g+=(.25+.5*h1(id+7.))*step(length(f),.09)*(.55+.45*sin(uT*1.5+k*900.));}
+ return vec2(g-.02,0);
+}`})
+</script></body></html>
