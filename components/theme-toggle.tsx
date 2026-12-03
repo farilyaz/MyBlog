@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Icon from "@/components/icons";
 import { useEffect, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark";
@@ -50,7 +50,6 @@ function getServerSnapshot(): Theme {
 
 export default function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const isSunIcon = theme !== "light";
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -71,14 +70,7 @@ export default function ThemeToggle() {
       aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
       title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
     >
-      <Image
-        src={theme === "light" ? "/dark.webp" : "/light.webp"}
-        alt={theme === "light" ? "Dark mode" : "Light mode"}
-        width={theme === "light" ? 18 : 22}
-        height={theme === "light" ? 18 : 22}
-        className={isSunIcon ? "invert" : ""}
-        sizes="22px"
-      />
+      <Icon name={theme === "light" ? "Moon" : "Sun"} size={20} />
     </button>
   );
 }
