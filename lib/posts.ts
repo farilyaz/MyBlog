@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { toShot, type Shot } from "@/lib/shots";
 
 export type PostMeta = {
   slug: string;
@@ -10,6 +11,7 @@ export type PostMeta = {
   tags: string[];
   keywords: string[];
   readingMinutes: number;
+  scene: Shot;
 };
 
 export type Post = PostMeta & {
@@ -45,6 +47,7 @@ function parsePost(fileName: string): Post {
       ? data.keywords.filter((keyword): keyword is string => typeof keyword === "string")
       : [],
     readingMinutes,
+    scene: toShot(data.scene),
     content,
   };
 }
@@ -61,6 +64,7 @@ export function getAllPosts(): PostMeta[] {
       tags: post.tags,
       keywords: post.keywords,
       readingMinutes: post.readingMinutes,
+      scene: post.scene,
     }));
 }
 

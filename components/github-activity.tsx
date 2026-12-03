@@ -11,7 +11,7 @@ type ContributionsResponse = {
   contributions: Contribution[];
 };
 
-const GITHUB_USERNAME = "farzeenilyaszargar";
+const GITHUB_USERNAME = "farilyaz";
 
 async function getGitHubActivity(year: number) {
   try {
@@ -35,13 +35,13 @@ async function getGitHubActivity(year: number) {
 function getLevelClass(level: number) {
   switch (level) {
     case 1:
-      return "bg-[#9be9a8]";
+      return "bg-[var(--level-1)]";
     case 2:
-      return "bg-[#40c463]";
+      return "bg-[var(--level-2)]";
     case 3:
-      return "bg-[#30a14e]";
+      return "bg-[var(--level-3)]";
     case 4:
-      return "bg-[#216e39]";
+      return "bg-[var(--level-4)]";
     default:
       return "bg-[var(--code-inline-bg)]";
   }

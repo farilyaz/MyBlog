@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { Shot } from "@/lib/shots";
 
 type Scene = { setNight: (night: boolean) => void; dispose: () => void };
 
 const isNight = () => localStorage.getItem("fizzy-theme") === "dark";
 
-export default function Village() {
+export default function Village({ shot = "home" }: { shot?: Shot }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -14,7 +15,7 @@ export default function Village() {
     let gone = false;
     import("@/lib/village")
       .then(({ mountVillage }) => {
-        if (!gone && canvas.current) scene = mountVillage(canvas.current, isNight());
+        if (!gone && canvas.current) scene = mountVillage(canvas.current, isNight(), shot);
       })
       // Without WebGL the painted sky behind the canvas remains.
       .catch((error) => console.warn("Village could not start", error));
@@ -27,7 +28,7 @@ export default function Village() {
       window.removeEventListener("storage", onTheme);
       scene?.dispose();
     };
-  }, []);
+  }, [shot]);
 
   return <canvas ref={canvas} aria-hidden="true" className="village-canvas" />;
 }

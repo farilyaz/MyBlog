@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 
 const socials = [
   { name: "X", icon: "/x.webp", url: "https://x.com/farilyaz" },
-  { name: "GitHub", icon: "/github.webp", url: "https://github.com/farzeenilyaszargar" },
+  { name: "GitHub", icon: "/github.webp", url: "https://github.com/farilyaz" },
   { name: "LinkedIn", icon: "/linkedin.webp", url: "https://linkedin.com/in/farzeenilyaszargar" },
   { name: "Email", icon: "/email.webp", url: "mailto:farzeenilyaszargar@gmail.com" },
 ];

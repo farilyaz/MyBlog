@@ -1,6 +1,7 @@
 ---
 title: "Journey At Mumbai"
 date: "2026-02-18"
+scene: torii
 summary: "A reflection on building SuperFlights in Mumbai, learning 2D animation for ads, chasing distribution, pivoting into AI tools, and understanding what really makes startups move."
 tags:
   - startup

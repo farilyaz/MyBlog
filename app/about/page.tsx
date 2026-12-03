@@ -1,4 +1,4 @@
-import Navbar from "@/components/navbar"
+import PageScene from "@/components/page-scene";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -41,11 +41,12 @@ export const metadata: Metadata = {
 
 export default function About() {
     return (
-        <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-4 sm:px-0">
-            <Navbar />
-            <div className="flex flex-col gap-8 border-t border-[var(--line)] py-10 sm:flex-row">
+        <main className="page">
+            <PageScene shot="fisherman" />
+            <div className="page-body">
+            <div className="flex flex-col gap-8 pb-12 sm:flex-row">
                 <div className="flex flex-col gap-8 sm:w-2/3">
-                    <h1 className="font-title text-4xl font-bold tracking-tight">About Me</h1>
+                    <h1 className="font-title text-5xl font-semibold tracking-tight">About Me</h1>
                     <p className="text-lg text-[var(--ink)]">
                         hi 👋 i am a developer from delhi building cool stuff. i love ml, math, computers and philosophy. currently contemplating the machinations of reality. i enjoy turning abstract ideas into useful products, learning in public, and following questions that sit at the edge of technology and human curiosity.
                     </p>
@@ -84,7 +85,7 @@ export default function About() {
                 </div>
             </div>
 
-            <div className="space-y-5 border-t border-[var(--line)] py-10">
+            <div className="dither-rule space-y-5 py-12">
                 <h2 className="font-title text-3xl font-semibold tracking-tight">GitHub Activity</h2>
                 <p className="text-[var(--muted)]">
                     Recent coding activity of my GitHub profile.
@@ -95,6 +96,7 @@ export default function About() {
 
             <BuiltProjects />
             <Footer />
-        </div>
+            </div>
+        </main>
     );
 }

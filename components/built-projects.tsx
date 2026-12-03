@@ -15,7 +15,7 @@ const projects = [
 
 export default function BuiltProjects() {
   return (
-    <section className="border-t border-[var(--line)] py-10" aria-labelledby="built-projects-title">
+    <section className="dither-rule py-12" aria-labelledby="built-projects-title">
       <h2 id="built-projects-title" className="mb-5 font-title text-3xl font-semibold tracking-tight">Things I have built</h2>
       <ul className="divide-y divide-[var(--line)]">
         {projects.map((project) => (

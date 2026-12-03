@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
+import type { Shot } from "@/lib/shots";
 
 const V = THREE.Vector3;
 const smooth = THREE.MathUtils.smoothstep;
@@ -159,7 +160,7 @@ const blurShader = `uniform sampler2D map; uniform vec2 dir; varying vec2 vUv;
 const rayShader = `uniform sampler2D map; uniform vec2 sun; varying vec2 vUv;
   void main(){ vec2 d=(sun-vUv)/32.*.95, p=vUv; vec3 c=vec3(0.); float k=1.; for(int i=0;i<32;i++){ p+=d; if(p.x>=0.&&p.x<=1.&&p.y>=0.&&p.y<=1.) c+=texture2D(map,p).rgb*k; k*=.975; } gl_FragColor=vec4(c/32.,1.); }`;
 
-const postShader = `uniform sampler2D map, bloom, rays; uniform vec2 res, cursor; uniform float night, intro, wave, hover; varying vec2 vUv;
+const postShader = `uniform sampler2D map, bloom, rays; uniform vec2 res, cursor; uniform float night, intro, wave, hover, edge; varying vec2 vUv;
   float b2(vec2 a){ a=floor(a); return fract(a.x/2.+a.y*a.y*.75); }
   float bayer(vec2 a){ return b2(a*.25)*.0625+b2(a*.5)*.25+b2(a); }
   void main(){
@@ -190,14 +191,26 @@ const postShader = `uniform sampler2D map, bloom, rays; uniform vec2 res, cursor
     vec3 ink = mix(vec3(.075,.035,.1),vec3(.02,.022,.065),night);
     c = ink*(1.-c)+c;
     float reveal = intro*1.9 - fromCentre*.8;
-    c = mix(mix(vec3(.94,.68,.52),vec3(.025,.035,.1),night), c, step(bayer(floor(gl_FragCoord.xy/2.)),reveal));
-    gl_FragColor = vec4(clamp(c,0.,1.),1.);
+    // Dissolve into whatever is behind the canvas, and into the page below it.
+    float cell = bayer(floor(gl_FragCoord.xy/2.));
+    float keep = step(cell,reveal) * (edge>0. ? step(cell+.01,smoothstep(0.,edge,vUv.y)) : 1.);
+    gl_FragColor = vec4(clamp(c,0.,1.)*keep,keep);
   }`;
 
-export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
+type Framing = { from: [number, number, number]; to: [number, number, number]; fov: number; narrow: number };
+
+const framings: Record<Exclude<Shot, "home">, Framing> = {
+  fisherman: { from: [-4.5, 3.6, 20], to: [1.2, 1.1, 3], fov: 27, narrow: 34 },
+  wheel: { from: [0.5, 3.9, 21], to: [-2.8, 1.4, 0], fov: 27, narrow: 34 },
+  windmill: { from: [-13.5, 8, 17], to: [-7.6, 4.3, -8], fov: 31, narrow: 38 },
+  torii: { from: [2.5, 4, 23], to: [7, 2.2, -2], fov: 27, narrow: 36 },
+};
+
+export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean, shot: Shot = "home") {
+  const framing = shot === "home" ? null : framings[shot];
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const random = seeded(77);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -640,6 +653,7 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
     intro: { value: calm ? 2 : 0 },
     wave: { value: 1 },
     hover: { value: 0 },
+    edge: { value: framing ? 0.34 : 0 },
     night: shared.night,
   };
   const blurUniforms = { map: { value: bright.texture }, dir: { value: new THREE.Vector2() } };
@@ -671,7 +685,8 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
     postUniforms.res.value.set(rw, rh);
     haloUniforms.height.value = rh;
     camera.aspect = rw / rh;
-    camera.fov = camera.aspect < 1 ? 47 : camera.aspect < 1.4 ? 38 : 32;
+    if (framing) camera.fov = camera.aspect < 1.6 ? framing.narrow : framing.fov;
+    else camera.fov = camera.aspect < 1 ? 47 : camera.aspect < 1.4 ? 38 : 32;
     camera.updateProjectionMatrix();
   }
   const observer = new ResizeObserver(resize);
@@ -722,18 +737,27 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
   const sunAt = new V();
   const up = new V(-1.75, 1.2, 0);
   let frame = 0;
+  let onScreen = true;
+  const visibility = new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+  });
+  visibility.observe(canvas);
   let last = performance.now();
   let t = 8;
 
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
+    if (!onScreen) {
+      last = now;
+      return;
+    }
     // Transitions keep real time even when frames are throttled.
     const real = Math.min(0.5, Math.max(0, (now - last) / 1000));
     const dt = Math.min(0.05, real);
     last = now;
     const step = calm ? 0 : dt;
     if (!calm) {
-      postUniforms.intro.value = Math.min(2, postUniforms.intro.value + real * 0.75);
+      postUniforms.intro.value = Math.min(2, postUniforms.intro.value + real * (framing ? 1.3 : 0.75));
       postUniforms.wave.value = Math.min(1, postUniforms.wave.value + real * 0.6);
     }
     postUniforms.hover.value = lerp(postUniforms.hover.value, hovering ? 1 : 0, 1 - Math.exp(-dt * 5));
@@ -823,8 +847,15 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
     const portrait = camera.aspect < 1;
     const yaw = 0.16 + look.x * 0.1 + (calm ? 0 : Math.sin(t * 0.13) * 0.03);
     const radius = 39;
+    if (framing) {
+      const [x, y, z] = framing.from;
+      const drift = calm ? 0 : Math.sin(t * 0.17) * 0.35;
+      camera.position.set(x + look.x * 1.1 + drift, y + look.y * 0.35, z);
+      camera.lookAt(...framing.to);
+    } else {
     camera.position.set(Math.sin(yaw) * radius, 10.4 + look.y * 0.8, Math.cos(yaw) * radius - 1);
     camera.lookAt(portrait ? -0.8 : 0, portrait ? 4.2 : 4.7, -1);
+    }
 
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
@@ -851,6 +882,7 @@ export function mountVillage(canvas: HTMLCanvasElement, startAtNight: boolean) {
     dispose() {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      visibility.disconnect();
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("click", onClick);
