@@ -1,14 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --paper-bg: #f5ede1;
-  --card-bg: #fffaf1;
-  --ink: #2b2621;
-  --muted: #756b5f;
-  --line: #e1d5c5;
-  --code-inline-bg: #eee3d2;
-  --code-block-bg: #f1e7d8;
-  --code-text: #2b2621;
+  --paper-bg: #f8e4d0;
+  --accent: #b53324;
+  --level-1: #f5bcc0;
+  --level-2: #ea8b9c;
+  --level-3: #cf5573;
+  --level-4: #983a62;
+  --card-bg: #fff1e1;
+  --ink: #2c2036;
+  --muted: #765f6b;
+  --line: #dcb9a8;
+  --code-inline-bg: #f1d3c0;
+  --code-block-bg: #f3dac8;
+  --code-text: #3a2842;
   --resume-bg: rgb(92 61 42 / 94%);
   --resume-border: #c8ad91;
   --resume-hover-bg: #4d2f20;
@@ -18,14 +23,19 @@
 }
 
 :root[data-theme="dark"] {
-  --paper-bg: #12110f;
-  --card-bg: #1a1917;
-  --ink: #efebe4;
-  --muted: #b8afa3;
-  --line: #3b352f;
-  --code-inline-bg: #2a2622;
-  --code-block-bg: #1f1c19;
-  --code-text: #efebe4;
+  --paper-bg: #0d1129;
+  --accent: #ffbd70;
+  --level-1: #51407a;
+  --level-2: #a4596f;
+  --level-3: #e98b58;
+  --level-4: #ffd07a;
+  --card-bg: #171c3d;
+  --ink: #f3ece4;
+  --muted: #aeb0d0;
+  --line: #343b6c;
+  --code-inline-bg: #1c2249;
+  --code-block-bg: #141937;
+  --code-text: #f0e3dc;
   --resume-bg: rgb(240 232 220 / 90%);
   --resume-border: #cfc3b5;
   --resume-hover-bg: #fffaf1;
@@ -130,7 +140,7 @@ a {
 }
 
 .prose-block a {
-  color: #0f5bd8;
+  color: var(--accent);
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -138,15 +148,15 @@ a {
 }
 
 .prose-block a:hover {
-  color: #0a49af;
+  color: var(--ink);
 }
 
 :root[data-theme="dark"] .prose-block a {
-  color: #7fb0ff;
+  color: var(--accent);
 }
 
 :root[data-theme="dark"] .prose-block a:hover {
-  color: #a8c9ff;
+  color: var(--ink);
 }
 
 .prose-block p,
@@ -329,4 +339,65 @@ a {
 .village-page :is(a, button):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
+}
+
+.page {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  padding-bottom: 1rem;
+}
+
+/* Dithered shade gathering at the page edges */
+.page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: conic-gradient(var(--line) 25%, transparent 0 50%, var(--line) 0 75%, transparent 0) 0 0 / 8px 8px;
+  mask: radial-gradient(circle, #000 1px, transparent 1.5px) 0 0 / 4px 4px, linear-gradient(90deg, #000, transparent 22%, transparent 78%, #000);
+  mask-composite: intersect;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.page-scene {
+  position: relative;
+  height: clamp(300px, 56vh, 600px);
+  overflow: hidden;
+}
+
+.page-nav {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 0 clamp(1.25rem, 3vw, 2.5rem) 2.5rem;
+  background: linear-gradient(color-mix(in srgb, var(--paper-bg) 78%, transparent), transparent);
+  pointer-events: none;
+}
+
+.page-nav :is(a, button) {
+  pointer-events: auto;
+}
+
+.page-body {
+  position: relative;
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.dither-rule {
+  background: conic-gradient(var(--line) 25%, transparent 0 50%, var(--line) 0 75%, transparent 0) 0 0 / 6px 6px repeat-x;
+}
+
+.page :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .page-scene {
+    height: 44vh;
+  }
 }

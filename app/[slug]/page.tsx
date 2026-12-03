@@ -10,7 +10,7 @@ import { getDesignBySlug, getDesignSlugs } from "@/lib/designs";
 import { getPostBySlug, getPostSlugs } from "@/lib/posts";
 import { socialImage } from "@/lib/social-image";
 import DesignPage from "@/components/design-page";
-import Navbar from "@/components/navbar";
+import PageScene from "@/components/page-scene";
 import Footer from "@/components/footer";
 import BlogImage from "@/components/blog-image";
 import "katex/dist/katex.min.css";
@@ -129,16 +129,16 @@ export default async function BlogPostPage({ params }: PageProps) {
   };
 
   return (
-    <main className="mx-auto mb-4 flex min-h-screen w-full max-w-3xl flex-col max-sm:px-4">
-      <Navbar />
+    <main className="page">
+      <PageScene shot={post.scene} />
 
-      <article className="border-t border-[var(--line)] py-10 max-sm:py-6">
+      <article className="page-body pb-10">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
         />
-        <h1 className="font-title text-4xl font-semibold leading-tight max-sm:text-2xl">{post.title}</h1>
-        <div className="mt-3 text-sm text-[var(--muted)]">{formatDate(post.date)}</div>
+        <h1 className="font-title text-balance text-5xl font-semibold leading-[1.1] tracking-tight max-sm:text-4xl">{post.title}</h1>
+        <div className="mt-3 text-sm text-[var(--muted)]">{formatDate(post.date)} · {post.readingMinutes} min</div>
 
         <div className="prose-block prose-article mt-8 max-sm:prose-headings:mt-4 max-sm:prose-headings:mb-2">
           <ReactMarkdown
@@ -207,7 +207,9 @@ export default async function BlogPostPage({ params }: PageProps) {
         </div>
       </article>
 
-      <Footer />
+      <div className="page-body">
+        <Footer />
+      </div>
     </main>
   );
 }
