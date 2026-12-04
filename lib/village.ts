@@ -8,7 +8,7 @@ const smooth = THREE.MathUtils.smoothstep;
 const lerp = THREE.MathUtils.lerp;
 const WATER = -0.35;
 
-function seeded(seed: number) {
+export function seeded(seed: number) {
   return () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
@@ -30,7 +30,7 @@ function groundY(x: number, z: number) {
 }
 
 /** Collects coloured primitives into a single mesh. */
-class Kit {
+export class Kit {
   parts: THREE.BufferGeometry[] = [];
 
   add(geometry: THREE.BufferGeometry, color: number, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
@@ -76,7 +76,7 @@ class Kit {
 }
 
 /** A gabled roof whose slopes curve outward at the eaves. */
-function curvedRoof(w: number, d: number, h: number) {
+export function curvedRoof(w: number, d: number, h: number) {
   const shape = new THREE.Shape();
   shape.moveTo(-d / 2, -0.14);
   for (let i = 0; i <= 14; i++) {
@@ -88,7 +88,7 @@ function curvedRoof(w: number, d: number, h: number) {
   return g.translate(0, 0, -w / 2).rotateY(Math.PI / 2);
 }
 
-function pagodaRoof(r: number, h: number) {
+export function pagodaRoof(r: number, h: number) {
   const points = [];
   for (let i = 0; i <= 5; i++) {
     const t = i / 5;
