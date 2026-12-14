@@ -4,6 +4,18 @@ import type { NextConfig } from "next";
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/portfolio/index.html" },
+        { source: "/about", destination: "/portfolio/about/index.html" },
+        { source: "/mumbai", destination: "/portfolio/mumbai/index.html" },
+        { source: "/eyeballs", destination: "/portfolio/eyeballs/index.html" },
+        { source: "/style.css", destination: "/portfolio/style.css" },
+        { source: "/assets/:path*", destination: "/portfolio/assets/:path*" },
+      ],
+    };
+  },
   async headers() {
     return [
       {
