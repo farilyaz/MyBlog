@@ -31,12 +31,21 @@ time { color: #595959; }
 .back { margin: 0 0 1.8rem; }
 .essay header { padding-bottom: .85rem; border-bottom: 1px solid #d5d5d5; }
 .essay h2 { margin-top: 1.5rem; }
+.essay img, .essay video { display: block; max-width: 100%; height: auto; }
+.essay img { margin: 1.25rem auto; border: 1px solid #d5d5d5; box-sizing: border-box; }
+.videos { display: flex; gap: 1rem; margin: 1.25rem 0; }
+.videos figure { flex: var(--ratio) 1 0; min-width: 0; margin: 0; }
+.videos video { width: 100%; border: 1px solid #d5d5d5; box-sizing: border-box; }
+.videos figcaption { margin-top: .35rem; color: #595959; font-size: .9rem; }
 .skip { position: absolute; left: 1rem; top: 1rem; transform: translateY(-300%); }
 .skip:focus { transform: none; background: #fff; }
 
 @media (max-width: 34rem) {
   body { margin-top: 1.75rem; }
   .writing li { grid-template-columns: 1fr; gap: .125rem; }
+  .videos { flex-wrap: wrap; }
+  .videos.tall figure { flex-basis: 40%; }
+  .videos .wide { flex-basis: 100%; }
 }
 
 .site-stats {

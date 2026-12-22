@@ -16,7 +16,8 @@
   <main id="main">
     <header id="about">
       <h1>@farilyaz</h1>
-      <p>I’m Farzeen Ilyas Zargar, a software developer from Delhi. I’m interested in machine learning and mathematics. I build software and write about what I learn along the way.</p>
+      <p>I’m Farzeen Ilyas Zargar, a 21-year-old software developer from Delhi. I built Nap, a macOS app with 1,000 users, Unleaf, a LaTeX editor that reached 1,000 users in two days, and Stardust, a 3300 Elo chess engine.</p>
+      <p>I’m now working on two papers, one on deciphering the Indus Valley script and one on neural search pruning in computer chess.</p>
       <nav class="profiles" aria-label="Profile links">
         <a href="https://github.com/farilyaz">GitHub</a>
         <a href="https://x.com/farilyaz">Twitter</a>
@@ -47,28 +48,21 @@
     <section id="projects">
       <h2>Projects</h2>
       <ul class="projects">
-        <li><a href="https://nap.cx/">Nap</a> — A macOS app for running AI coding agents side by side. Reached <strong>1,000 users</strong>.</li>
-        <li><a href="https://github.com/farilyaz/Oddmouth">Oddmouth</a> — An open-source text-to-speech model you can try in the browser. The model and the site code are both public.</li>
-        <li><a href="https://github.com/farilyaz/Battuta">Battuta</a> — An open-source search agent that finds obscure data and assembles usable datasets from what it finds.</li>
-        <li><a href="https://github.com/farilyaz/Stardust">Stardust</a> — A chess engine rated <strong>3300 Elo</strong>.</li>
-        <li><a href="https://unleaf.lol/">Unleaf</a> — A browser-based LaTeX editor with instant compilation and no sign-up. Reached <strong>1,000 users in two days</strong>.</li>
-        <li><b>SuperFlights</b> — A flight booking engine that reached <strong>₹15,00,000 in GBR</strong> before it closed.</li>
+        <li><a href="https://nap.cx/">Nap</a> – A macOS app for running AI coding agents side by side. Reached <strong>1,000 users</strong>.</li>
+        <li><a href="https://github.com/farilyaz/Oddmouth">Oddmouth</a> – An open-source text-to-speech model you can try in the browser. The model and the site code are both public.</li>
+        <li><a href="https://github.com/farilyaz/Stardust">Stardust</a> – A chess engine rated <strong>3300 Elo</strong>.</li>
+        <li><a href="https://unleaf.lol/">Unleaf</a> – A browser-based LaTeX editor with instant compilation and no sign-up. Reached <strong>1,000 users in two days</strong>.</li>
+        <li><b>SuperFlights</b> – A flight booking engine that reached <strong>₹15,00,000 in GBR</strong> before it closed.</li>
       </ul>
       <p><a href="https://github.com/farilyaz?tab=repositories">More projects on GitHub</a></p>
     </section>
 
-    <section id="math">
-      <h2>Math</h2>
-      <p><a href="https://github.com/farilyaz/MathProofs">MathProofs</a> collects my work on counterexamples, proofs, and reproducible searches in combinatorics, number theory, and probability.</p>
-      <ul class="projects">
-        <li><a href="https://github.com/farilyaz/MathProofs/tree/main/conjectures/searles-counterexample">Searles’ Fibonacci conjecture</a> — An eight-weight counterexample, with Python and Lean verification.</li>
-        <li><a href="https://github.com/farilyaz/MathProofs/tree/main/conjectures/erdos-1100">Erdős problem #1100</a> — Exact counts for squarefree integers with up to seven prime factors.</li>
-      </ul>
-    </section>
-
     <section id="papers">
       <h2>Papers</h2>
-      <p>(coming soon...)</p>
+      <ul class="projects">
+        <li>Deciphering the Indus Valley Script (in progress)</li>
+        <li>Learned Adaptive Search Pruning with Compact Neural Evaluation in Computer Chess (in progress)</li>
+      </ul>
     </section>
   </main>
   <footer class="site-stats">
@@ -76,7 +70,24 @@
       <path d="M1 8s4-6 11-6 11 6 11 6-4 6-11 6S1 8 1 8Z"/>
       <circle cx="12" cy="8" r="2.5"/>
     </svg>
-    <span><strong>533</strong> recorded page views as of <time datetime="2026-12-14">14 Dec 2026</time></span>
+    <span><strong id="view-count">533</strong> page views</span>
   </footer>
+  <script>
+    (function () {
+      var count = document.getElementById("view-count");
+      function refresh() {
+        if (document.hidden) return;
+        fetch("/api/views")
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (data) {
+            if (data && Number.isFinite(data.views)) count.textContent = data.views.toLocaleString("en");
+          })
+          .catch(function () {});
+      }
+      refresh();
+      setInterval(refresh, 60000);
+      document.addEventListener("visibilitychange", refresh);
+    })();
+  </script>
 </body>
 </html>
