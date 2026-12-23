@@ -47,14 +47,3 @@ time { color: #595959; }
   .videos.tall figure { flex-basis: 40%; }
   .videos .wide { flex-basis: 100%; }
 }
-
-.site-stats {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-  margin-top: 1.8rem;
-  padding-top: 1rem;
-  border-top: 1px solid #d5d5d5;
-  color: #595959;
-}
-.site-stats svg { flex: none; }

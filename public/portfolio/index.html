@@ -64,29 +64,5 @@
       </ul>
     </section>
   </main>
-  <footer class="site-stats">
-    <svg viewBox="0 0 24 16" width="16" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-      <path d="M1 8s4-6 11-6 11 6 11 6-4 6-11 6S1 8 1 8Z"/>
-      <circle cx="12" cy="8" r="2.5"/>
-    </svg>
-    <span><strong id="view-count">533</strong> page views</span>
-  </footer>
-  <script>
-    (function () {
-      var count = document.getElementById("view-count");
-      function refresh() {
-        if (document.hidden) return;
-        fetch("/api/views")
-          .then(function (res) { return res.ok ? res.json() : null; })
-          .then(function (data) {
-            if (data && Number.isFinite(data.views)) count.textContent = data.views.toLocaleString("en");
-          })
-          .catch(function () {});
-      }
-      refresh();
-      setInterval(refresh, 60000);
-      document.addEventListener("visibilitychange", refresh);
-    })();
-  </script>
 </body>
 </html>
