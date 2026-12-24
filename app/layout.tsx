@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Source_Serif_4 } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { socialImage } from "@/lib/social-image";
 import "./globals.css";
 
 const siteUrl = "https://www.fizzy.blog";
 
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
+// Self-hosted so builds don't depend on Google Fonts. The file is variable (Latin subset).
+const sourceSerif = localFont({
+  src: "./fonts/source-serif-4-latin.woff2",
   variable: "--font-source-serif",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
+  adjustFontFallback: "Times New Roman",
 });
 
 export const metadata: Metadata = {
