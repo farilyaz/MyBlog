@@ -40,8 +40,10 @@ time { color: #595959; }
 .skip { position: absolute; left: 1rem; top: 1rem; transform: translateY(-300%); }
 .skip:focus { transform: none; background: #fff; }
 .site-footer { margin-top: 2.25rem; padding-top: .9rem; border-top: 1px solid #d5d5d5; color: #595959; font-size: .85rem; }
-.views { margin: 0; font-variant-numeric: tabular-nums; }
-.views-sep { margin-inline: .35rem; }
+.views { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin: 0; color: #595959; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.views-home { margin-top: 1.4rem; }
+.views-eye { width: 1em; height: 1em; flex: none; }
+.views-sep { margin-inline: .1rem; }
 
 @media (max-width: 34rem) {
   body { margin-top: 1.75rem; }

@@ -6,7 +6,11 @@ export default function Footer() {
     <footer className="mb-4 flex flex-wrap items-center justify-between gap-2 dither-rule pt-8 text-sm max-sm:flex-col max-sm:items-start max-sm:gap-3">
       <div className="max-sm:text-xs">
         <p>© {new Date().getFullYear()} Farzeen Ilyas Zargar</p>
-        <p className="mt-1 text-xs text-[var(--muted)]" data-views hidden>
+        <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]" data-views hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-[1em] w-[1em] shrink-0">
+            <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="2.6" />
+          </svg>
           <span><span data-views-total>0</span> views overall</span>
           <span aria-hidden="true"> · </span>
           <span data-views-live-wrap hidden><span data-views-live>0</span> <span data-views-live-label>today</span></span>
