@@ -101,6 +101,12 @@ export default function RootLayout({
             __html: `try{if(localStorage.getItem("fizzy-theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}`,
           }}
         />
+        <Script
+          id="goatcounter"
+          data-goatcounter="https://fizzy.goatcounter.com/count"
+          src="https://gc.zgo.at/count.js"
+          strategy="afterInteractive"
+        />
         <Script id="x-pixel-rbeyc" strategy="afterInteractive">
           {`!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
 },s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
@@ -110,6 +116,7 @@ twq('config','rbeyc');`}
       </head>
       <body className="min-h-full flex flex-col">
         {children}
+        <Script src="/views.js" strategy="afterInteractive" />
         <Analytics />
       </body>
     </html>

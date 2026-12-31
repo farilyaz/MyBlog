@@ -39,6 +39,9 @@ time { color: #595959; }
 .videos figcaption { margin-top: .35rem; color: #595959; font-size: .9rem; }
 .skip { position: absolute; left: 1rem; top: 1rem; transform: translateY(-300%); }
 .skip:focus { transform: none; background: #fff; }
+.site-footer { margin-top: 2.25rem; padding-top: .9rem; border-top: 1px solid #d5d5d5; color: #595959; font-size: .85rem; }
+.views { margin: 0; font-variant-numeric: tabular-nums; }
+.views-sep { margin-inline: .35rem; }
 
 @media (max-width: 34rem) {
   body { margin-top: 1.75rem; }

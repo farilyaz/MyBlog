@@ -4,7 +4,14 @@ import Link from "next/link";
 export default function Footer() {
   return (
     <footer className="mb-4 flex flex-wrap items-center justify-between gap-2 dither-rule pt-8 text-sm max-sm:flex-col max-sm:items-start max-sm:gap-3">
-      <p className="max-sm:text-xs">© {new Date().getFullYear()} Farzeen Ilyas Zargar</p>
+      <div className="max-sm:text-xs">
+        <p>© {new Date().getFullYear()} Farzeen Ilyas Zargar</p>
+        <p className="mt-1 text-xs text-[var(--muted)]" data-views hidden>
+          <span><span data-views-total>0</span> views overall</span>
+          <span aria-hidden="true"> · </span>
+          <span data-views-live-wrap hidden><span data-views-live>0</span> <span data-views-live-label>today</span></span>
+        </p>
+      </div>
       <div className=" items-center gap-3 text-[var(--muted)] sm:flex hidden">
         <Link href="https://x.com/farilyaz" target="_blank" rel="noreferrer" aria-label="X" className="social-icon">
           <Icon name="X" />

@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
         { source: "/mumbai", destination: "/portfolio/mumbai/index.html" },
         { source: "/eyeballs", destination: "/portfolio/eyeballs/index.html" },
         { source: "/style.css", destination: "/portfolio/style.css" },
+        { source: "/views.js", destination: "/portfolio/views.js" },
         { source: "/assets/:path*", destination: "/portfolio/assets/:path*" },
       ],
     };
