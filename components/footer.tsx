@@ -12,8 +12,6 @@ export default function Footer() {
             <circle cx="12" cy="12" r="2.6" />
           </svg>
           <span><span data-views-total>0</span> views overall</span>
-          <span aria-hidden="true"> · </span>
-          <span data-views-live-wrap hidden><span data-views-live>0</span> <span data-views-live-label>today</span></span>
         </p>
       </div>
       <div className=" items-center gap-3 text-[var(--muted)] sm:flex hidden">

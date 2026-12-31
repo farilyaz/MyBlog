@@ -3,28 +3,12 @@
   if (!root) return;
 
   var totalValue = root.querySelector("[data-views-total]");
-  var liveWrap = root.querySelector("[data-views-live-wrap]");
-  var liveValue = root.querySelector("[data-views-live]");
-  var liveLabel = root.querySelector("[data-views-live-label]");
   var format = new Intl.NumberFormat("en-US");
 
   function render(data) {
-    if (!data) return;
-    var shown = false;
-
-    if (typeof data.total === "number" && totalValue) {
-      totalValue.textContent = format.format(data.total);
-      shown = true;
-    }
-
-    if (typeof data.live === "number" && liveValue && liveWrap) {
-      liveValue.textContent = format.format(data.live);
-      if (liveLabel && data.liveLabel) liveLabel.textContent = data.liveLabel;
-      liveWrap.hidden = false;
-      shown = true;
-    }
-
-    if (shown) root.hidden = false;
+    if (!data || typeof data.total !== "number" || !totalValue) return;
+    totalValue.textContent = format.format(data.total);
+    root.hidden = false;
   }
 
   function load() {
@@ -41,7 +25,7 @@
   }
 
   load();
-  setInterval(load, 30000);
+  setInterval(load, 60000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) load();
   });

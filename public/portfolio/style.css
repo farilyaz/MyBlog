@@ -43,7 +43,6 @@ time { color: #595959; }
 .views { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin: 0; color: #595959; font-size: .85rem; font-variant-numeric: tabular-nums; }
 .views-home { margin-top: 1.4rem; }
 .views-eye { width: 1em; height: 1em; flex: none; }
-.views-sep { margin-inline: .1rem; }
 
 @media (max-width: 34rem) {
   body { margin-top: 1.75rem; }

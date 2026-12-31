@@ -2,14 +2,15 @@ import { NextResponse } from "next/server";
 
 const GOATCOUNTER_SITE = "https://fizzy.goatcounter.com";
 
+// Lifetime pageviews from Vercel Web Analytics before GoatCounter was added
+// (563 pageviews / 301 visitors, April 2026 - January 2027). GoatCounter
+// counts are added on top of this baseline.
+const VERCEL_BASELINE_VIEWS = 563;
+
 export const dynamic = "force-dynamic";
 
 type ApiStats = {
   total?: number;
-  stats?: {
-    day?: string;
-    hourly?: number[];
-  }[];
 };
 
 function parsePublicCount(value: unknown): number | null {
@@ -28,11 +29,10 @@ function parsePublicCount(value: unknown): number | null {
 }
 
 // The public counter endpoint needs "Allow adding visitor counts on your website"
-// enabled in GoatCounter's site settings. Its responses are cached for up to 4h by
-// GoatCounter, so this is fine for the all-time total but not for a live count.
-async function getPublicCount(query = ""): Promise<number | null> {
+// enabled in GoatCounter's site settings.
+async function getPublicCount(): Promise<number | null> {
   try {
-    const response = await fetch(`${GOATCOUNTER_SITE}/counter/TOTAL.json${query}`);
+    const response = await fetch(`${GOATCOUNTER_SITE}/counter/TOTAL.json`);
     if (!response.ok) {
       return null;
     }
@@ -43,17 +43,16 @@ async function getPublicCount(query = ""): Promise<number | null> {
   }
 }
 
-// The stats API requires an API key from GoatCounter (top menu -> API) with the
-// stats permission. Unlike the public counter it is not cached for 4h and
-// reflects the 10-second batch writes, which lets the footer feel live.
-async function getApiStats(start: string): Promise<ApiStats | null> {
+// Optional fallback when the public counter is unavailable. Needs an API key
+// from GoatCounter (top menu -> API) with stats permission.
+async function getApiTotal(): Promise<number | null> {
   const token = process.env.GOATCOUNTER_API_KEY;
   if (!token) {
     return null;
   }
   try {
     const url = new URL(`${GOATCOUNTER_SITE}/api/v0/stats/total`);
-    url.searchParams.set("start", start);
+    url.searchParams.set("start", "2000-01-01T00:00:00Z");
     const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -64,44 +63,18 @@ async function getApiStats(start: string): Promise<ApiStats | null> {
     if (!response.ok) {
       return null;
     }
-    return (await response.json()) as ApiStats;
+    const data = (await response.json()) as ApiStats;
+    return typeof data.total === "number" ? data.total : null;
   } catch {
     return null;
   }
 }
 
-function utcDate(date: Date) {
-  return date.toISOString().slice(0, 10);
-}
-
 export async function GET() {
-  const now = new Date();
-  const today = utcDate(now);
-  const startOfToday = `${today}T00:00:00Z`;
+  const goatcounterTotal = (await getPublicCount()) ?? (await getApiTotal());
+  const total = VERCEL_BASELINE_VIEWS + (goatcounterTotal ?? 0);
 
-  const [publicTotal, publicToday, todayStats, allTimeStats] = await Promise.all([
-    getPublicCount(),
-    getPublicCount(`?start=${today}`),
-    getApiStats(startOfToday),
-    // Only used if the public counter is unavailable; 2000 predates this site.
-    getApiStats("2000-01-01T00:00:00Z"),
-  ]);
-
-  const total = publicTotal ?? allTimeStats?.total ?? null;
-  const todayCount = todayStats?.total ?? publicToday ?? null;
-
-  let live: number | null = null;
-  let liveLabel = "today";
-  if (todayStats) {
-    const hourly = todayStats.stats?.find((day) => day.day === today)?.hourly;
-    const hourCount = hourly?.[now.getUTCHours()];
-    live = typeof hourCount === "number" ? hourCount : todayCount;
-    liveLabel = typeof hourCount === "number" ? "this hour" : "today";
-  } else if (todayCount !== null) {
-    live = todayCount;
-  }
-
-  const response = NextResponse.json({ total, live, liveLabel });
+  const response = NextResponse.json({ total });
   response.headers.set("Cache-Control", "public, s-maxage=30, stale-while-revalidate=30");
   return response;
 }

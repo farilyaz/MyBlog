@@ -11,9 +11,9 @@ the repository root.
 The legacy Next.js app remains in the repository, and continues to serve the separate app pages, including `/bet` and `/icarus`. The portfolio routes are mapped to plain files in `next.config.ts`.
 
 The deployed homepage and essays load Vercel's deferred analytics script to record visits.
-Every page also loads GoatCounter (`https://fizzy.goatcounter.com/count`). The footer
-counter fetches all-time and live (today/this hour) views from `/api/views`, which proxies
-GoatCounter server-side. In the GoatCounter dashboard, enable "Allow adding visitor counts
-on your website" for the public total, and optionally set `GOATCOUNTER_API_KEY` (stats
-permission) for fresher live counts. Without the API route (plain static host) the footer
-counter stays hidden.
+Every page also loads GoatCounter (`https://fizzy.goatcounter.com/count`). The view counter
+fetches the all-time total from `/api/views`, which proxies GoatCounter server-side and adds
+a baseline of 563 pageviews from Vercel Web Analytics collected before GoatCounter was added.
+In the GoatCounter dashboard, enable "Allow adding visitor counts on your website" for the
+public total; `GOATCOUNTER_API_KEY` (stats permission) is an optional fallback. Without the
+API route (plain static host) the counter stays hidden.
